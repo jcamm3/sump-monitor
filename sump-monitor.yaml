@@ -1,7 +1,7 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.2.1
+#  Version:           1.2.2
 #  Author:            John Camm
 #  Last Updated:      2026-12-08
 #**************************************************************
@@ -66,7 +66,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.2.1"
+    version: "1.2.2"
   min_version: "2024.3.2"
   comment: Sump Monitor
 
@@ -82,7 +82,7 @@ logger:
 # === API, OTA, WiFi, and Web Server ===
 api:
   encryption:
-    key: !secret sump_monitor_api_key
+    key: !secret sump_monitor__encryption_key
 
 ota:
   - platform: esphome
@@ -90,7 +90,7 @@ ota:
     #   1st flash: as is (the running firmware still takes a plaintext upload).
     #   2nd flash: delete the allow_plaintext_upload line and the password line;
     #   ESPHome prints a reminder once the device has accepted the key.
-    password: !secret sump_monitor_ota_password
+    password: !secret sump_monitor__ota_password
     encryption:
       allow_plaintext_upload: true
 
