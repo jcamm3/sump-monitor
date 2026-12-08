@@ -2,41 +2,16 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
-## v1.1.0 — 2026-12-06
+## v1.2.0 — 2026-12-08
 
-### Fixed
-- The config compiles again: removed the `external_components` entry for a `components/` folder that doesn't exist, and the API key is no longer empty.
-- The OLED showed the distance in metres labelled "in"; both pages now show inches.
-- The display refreshes every second instead of every 50 ms.
-
-### Removed
-- Leftovers from the removed SEN0312 sensor (UART on GPIO0/2, byte buffer).
-- Basin geometry settings and the capacity calculation. They were hidden, used the formula for a horizontal tank, and nothing used the result.
-- Unused LED effects. The LED is on in green.
+Rebuilt from v1.1.0 (2026-03-03), the config running on its Home Assistant. The v1.1.0 published on 2026-12-06 was built from an older file and is superseded.
 
 ### Changed
-- `neopixelbus` (deprecated) replaced with `esp32_rmt_led_strip`.
-- File header filled in; README wiring matches the config (TRIG = GPIO3, ECHO = GPIO1).
-
-### Security
-- Secrets use the shared names (`api_encryption_key`, `wifi_ap_password`, `web_user`, `web_pass`); digest authentication; OTA encryption with the API key.
+- OLED refresh every 1 s instead of 50 ms.
 
 ### Changed (shared layout for all jcamm3 ESPHome projects)
-- `sump.yaml` moved from `.esphome/` to the repository root.
-- Fonts come from Google Fonts at compile time (Arimo replaces Arial), so no font files are needed.
-- Diagnostics are one identical **📊 System** block: Status, Restart, Uptime, Uptime (formatted), WiFi Signal, Internal Temperature, IP Address, Connected SSID, ESPHome Version.
-- File header, section names and web UI groups follow the shared layout; `secrets.example.yaml` lists the secrets.
+- Web UI settings come from `common/web_ui.yaml` and the diagnostics from `common/system.yaml` ([esphome-common](https://github.com/jcamm3/esphome-common)); the device keeps only its own sorting groups.
+- API key, OTA, fallback-hotspot and web-login values come from `secrets.yaml` (see `secrets.example.yaml`); nothing secret is in the file.
+- OTA updates are encrypted with the API key (ESPHome 2026.9+); see README for the two-step switch.
+- Standard file header, section names, emoji web UI groups and fallback-hotspot name; the in-file change history moved to this file.
 
-### Home Assistant entity changes
-- **Restart** is now a button. The old restart switch shows as unavailable and can be deleted.
-- **WiFi Signal** is new.
-
-## v1.0.0 — 2025-06-18
-
-### Added
-- Initial ESPHome configuration
-- JSN-SR04T sensor with cm readout
-- Template sensor for inches
-- Web UI with sorting group
-- OTA + API encryption support
-- Wi-Fi fallback hotspot
