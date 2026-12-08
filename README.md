@@ -2,7 +2,7 @@
 
 Monitors a sump basin on an ESP32-C3 with a JSN-SR04T waterproof ultrasonic sensor: water height, fill percentage and volume, shown on an OLED, the web UI and in Home Assistant.
 
-**Version 1.2.2** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 1.2.3** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## Features
 
@@ -51,8 +51,6 @@ Connectivity:
 3. Install from the ESPHome dashboard (USB the first time, then over the air).
 4. Open `http://<device-ip>` (login `web_user` / `web_pass`) or adopt the device in Home Assistant. If Wi-Fi fails, the device starts a fallback hotspot named **Sump Fallback Hotspot**.
 5. Set the basin size and the empty/full distances (see Usage Notes).
-
-**Moving an existing device to OTA encryption.** Updates are encrypted with the device's API key. A device still running older firmware needs one install as shipped (`allow_plaintext_upload: true`, plus its current OTA password). After it succeeds, delete `allow_plaintext_upload` and `password` from the `ota:` block and install again. If `sump_monitor__encryption_key` holds a new key (not the one the device runs now), Home Assistant asks for it after the first install.
 
 ## Usage Notes
 
