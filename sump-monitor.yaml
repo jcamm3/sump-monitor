@@ -66,7 +66,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.2.4"
+    version: "1.2.5"
   min_version: "2024.3.2"
   comment: "ui:pump Sump Monitor"
 
@@ -105,13 +105,13 @@ packages:
 web_server:
   sorting_groups:
     - id: water_values
-      name: "💧 Water"
+      name: "Water"
       sorting_weight: -20
     - id: water_status
-      name: "🧊 Status"
+      name: "Status"
       sorting_weight: -15
     - id: config_settings
-      name: "⚙️ Settings"
+      name: "Settings"
       sorting_weight: -10
 
 # === Time Configuration ===
