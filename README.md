@@ -2,7 +2,7 @@
 
 Monitors a sump basin on an ESP32-C3 with a JSN-SR04T waterproof ultrasonic sensor: water height, fill percentage and volume, shown on an OLED, the web UI and in Home Assistant.
 
-**Version 1.2.7** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
+**Version 1.3.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
 ## Features
 

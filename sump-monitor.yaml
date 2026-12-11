@@ -66,7 +66,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.2.7"
+    version: "1.3.0"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -102,14 +102,7 @@ packages:
   web_ui: !include common/web_ui.yaml
   system: !include common/system.yaml
 
-web_server:
-  sorting_groups:
-    - id: water_values
-      name: "Water"
-      sorting_weight: -20
-    - id: config_settings
-      name: "Settings"
-      sorting_weight: 40
+# Web page groups: the core groups from common/system.yaml.
 
 # === Time Configuration ===
 time:
@@ -235,7 +228,7 @@ number:
     set_action:
       - lambda: id(basin_radius_in) = x;
     web_server:
-      sorting_group_id: config_settings
+      sorting_group_id: common_settings
 
   - platform: template
     id: basin_height_number
@@ -248,7 +241,7 @@ number:
     set_action:
       - lambda: id(basin_height_in) = x;
     web_server:
-      sorting_group_id: config_settings
+      sorting_group_id: common_settings
 
   - platform: template
     id: empty_distance_number
@@ -261,7 +254,7 @@ number:
     set_action:
       - lambda: id(empty_distance_in) = x;
     web_server:
-      sorting_group_id: config_settings
+      sorting_group_id: common_settings
 
   - platform: template
     id: full_distance_number
@@ -274,7 +267,7 @@ number:
     set_action:
       - lambda: id(full_distance_in) = x;
     web_server:
-      sorting_group_id: config_settings
+      sorting_group_id: common_settings
 
 # === Intervals ===
 interval:
@@ -356,7 +349,7 @@ sensor:
           send_every: 5
           send_first_at: 1
     web_server:
-      sorting_group_id: water_values
+      sorting_group_id: common_diagnostics
 
   # --- Water height: distance from floor to water surface (inches) ---
   # water_height = empty_distance - measured_distance
@@ -375,7 +368,8 @@ sensor:
       float max_h = id(empty_distance_in) - id(full_distance_in);
       return clamp(height, 0.0f, max_h);
     web_server:
-      sorting_group_id: water_values
+      sorting_group_id: common_measurements
+      sorting_weight: 3
 
   # --- Fill percentage ---
   - platform: template
@@ -391,7 +385,8 @@ sensor:
       if (max_h <= 0) return NAN;
       return (id(water_height_in).state / max_h) * 100.0f;
     web_server:
-      sorting_group_id: water_values
+      sorting_group_id: common_measurements
+      sorting_weight: 1
 
   # --- Volume in gallons (upright cylinder: π r² h / 231) ---
   - platform: template
@@ -407,7 +402,8 @@ sensor:
       float h = id(water_height_in).state;
       return (3.14159265f * r * r * h) / 231.0f;
     web_server:
-      sorting_group_id: water_values
+      sorting_group_id: common_measurements
+      sorting_weight: 2
 
   # --- ESP uptime (seconds, for formatted text sensor) ---
 
