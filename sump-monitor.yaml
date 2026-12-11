@@ -66,9 +66,9 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.2.3"
+    version: "1.2.4"
   min_version: "2024.3.2"
-  comment: Sump Monitor
+  comment: "ui:pump Sump Monitor"
 
 esp32:
   board: esp32-c3-devkitm-1
