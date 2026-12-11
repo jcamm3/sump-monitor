@@ -66,7 +66,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.2.6"
+    version: "1.2.7"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -107,12 +107,9 @@ web_server:
     - id: water_values
       name: "Water"
       sorting_weight: -20
-    - id: water_status
-      name: "Status"
-      sorting_weight: -15
     - id: config_settings
       name: "Settings"
-      sorting_weight: -10
+      sorting_weight: 40
 
 # === Time Configuration ===
 time:
@@ -158,6 +155,8 @@ light:
     num_leds: 1
     restore_mode: ALWAYS_ON
     name: "Onboard LED"
+    web_server:
+      sorting_group_id: common_device
     id: onboard_led
     icon: "mdi:led-strip"
     on_turn_on:

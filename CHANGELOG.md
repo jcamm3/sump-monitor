@@ -2,6 +2,11 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.2.7 — 2026-12-11
+
+### Changed
+- Web page groups follow the esphome-common layout (v1.5.0): device groups, then Settings, Device, System. Onboard LED is in the shared **Device** group (it had no group, so it showed in a second Settings card). The empty Status group is removed and Settings moved to the standard place, just before Device and System.
+
 ## v1.2.6 — 2026-12-11
 
 ### Changed
