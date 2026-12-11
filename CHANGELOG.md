@@ -2,6 +2,11 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.2.6 — 2026-12-11
+
+### Changed
+- Shorter device comment (the web page subtitle): `Sump water level monitor`.
+
 ## v1.2.5 — 2026-12-11
 
 ### Changed
