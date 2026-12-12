@@ -2,6 +2,11 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.5.1 — 2026-12-12
+
+### Changed
+- Web page: High Water Alert (%), Fast Rise Alert (in per 5 min) moved from Alerts to **Settings**. The Alerts group now holds only the alerts themselves (on/off).
+
 ## v1.5.0 — 2026-12-12
 
 ### Added

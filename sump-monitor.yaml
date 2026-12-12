@@ -1,7 +1,7 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.5.0
+#  Version:           1.5.1
 #  Author:            John Camm
 #  Last Updated:      2026-12-12
 #**************************************************************
@@ -67,7 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.5.0"
+    version: "1.5.1"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -304,7 +304,7 @@ number:
     optimistic: true
     restore_value: true
     web_server:
-      sorting_group_id: alerts
+      sorting_group_id: common_settings
   - platform: template
     id: fast_rise_threshold
     name: "Fast Rise Alert (in per 5 min)"
@@ -317,7 +317,7 @@ number:
     optimistic: true
     restore_value: true
     web_server:
-      sorting_group_id: alerts
+      sorting_group_id: common_settings
 
 # === Intervals ===
 interval:
