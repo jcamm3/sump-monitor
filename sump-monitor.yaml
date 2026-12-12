@@ -1,9 +1,9 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.2.3
+#  Version:           1.4.0
 #  Author:            John Camm
-#  Last Updated:      2026-12-08
+#  Last Updated:      2026-12-12
 #**************************************************************
 #  DESCRIPTION
 #    ESPHome-based sump basin monitor. Measures water level via
@@ -27,7 +27,8 @@
 #      - Page 2: Water height large readout
 #    Status LED:
 #      - WS2811 NeoPixel on GPIO8
-#      - Green on boot; color driven by water level thresholds
+#      - Green = ok, blinking red = High Water or Fast Rise alert,
+#        blinking yellow = Sensor Fault
 #    Connectivity:
 #      - WiFi with fallback AP
 #      - ESPHome native API (HA integration)
@@ -66,7 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.3.0"
+    version: "1.4.0"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -102,7 +103,11 @@ packages:
   web_ui: !include common/web_ui.yaml
   system: !include common/system.yaml
 
-# Web page groups: the core groups from common/system.yaml.
+web_server:
+  sorting_groups:
+    # Device groups, placed between the core groups from common/system.yaml
+    # (Measurements 10, Controls 20, Settings 30, Device 40, Board I/O 45, Diagnostics 50).
+    - { id: alerts, name: "Alerts", sorting_weight: 15 }
 
 # === Time Configuration ===
 time:
@@ -118,19 +123,31 @@ time:
 globals:
   - id: basin_radius_in
     type: float
+    restore_value: true
     initial_value: '12'      # Basin radius in inches
   - id: basin_height_in
     type: float
+    restore_value: true
     initial_value: '36'      # Basin height (depth) in inches
   - id: basin_capacity_gal
     type: float
     initial_value: '70.5'    # Calculated basin capacity in gallons
   - id: empty_distance_in
     type: float
+    restore_value: true
     initial_value: '36'      # Sensor-to-floor distance when basin is empty (in)
   - id: full_distance_in
     type: float
+    restore_value: true
     initial_value: '5'       # Sensor-to-water distance at "full" threshold (in)
+  - id: distance_last_ok_ms     # millis() of the last good ultrasonic reading (0 = none yet)
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: rise_rate_in            # water height rise over the last 5 minutes (in)
+    type: float
+    restore_value: false
+    initial_value: '0'
 
 # === I2C Bus ===
 i2c:
@@ -225,6 +242,7 @@ number:
     step: 0.1
     initial_value: 12
     optimistic: true
+    restore_value: true
     set_action:
       - lambda: id(basin_radius_in) = x;
     web_server:
@@ -238,6 +256,7 @@ number:
     step: 1
     initial_value: 36
     optimistic: true
+    restore_value: true
     set_action:
       - lambda: id(basin_height_in) = x;
     web_server:
@@ -251,6 +270,7 @@ number:
     step: 0.5
     initial_value: 36
     optimistic: true
+    restore_value: true
     set_action:
       - lambda: id(empty_distance_in) = x;
     web_server:
@@ -264,10 +284,39 @@ number:
     step: 0.5
     initial_value: 5
     optimistic: true
+    restore_value: true
     set_action:
       - lambda: id(full_distance_in) = x;
     web_server:
       sorting_group_id: common_settings
+
+  # --- Alert thresholds ---
+  - platform: template
+    id: high_water_threshold
+    name: "High Water Alert (%)"
+    icon: mdi:waves-arrow-up
+    unit_of_measurement: "%"
+    min_value: 10
+    max_value: 100
+    step: 5
+    initial_value: 80
+    optimistic: true
+    restore_value: true
+    web_server:
+      sorting_group_id: alerts
+  - platform: template
+    id: fast_rise_threshold
+    name: "Fast Rise Alert (in per 5 min)"
+    icon: mdi:trending-up
+    unit_of_measurement: "in"
+    min_value: 1
+    max_value: 24
+    step: 0.5
+    initial_value: 6
+    optimistic: true
+    restore_value: true
+    web_server:
+      sorting_group_id: alerts
 
 # === Intervals ===
 interval:
@@ -279,6 +328,37 @@ interval:
           float r = id(basin_radius_in);
           float h = id(basin_height_in);
           id(basin_capacity_gal) = (3.14159265f * r * r * h) / 231.0f;
+
+  # Rise rate: water height change over a rolling 5 minutes (10 samples, 30 s apart)
+  - interval: 30s
+    then:
+      - lambda: |-
+          static float hist[10];
+          static int idx = 0, count = 0;
+          float h = id(water_height_in).state;
+          if (std::isnan(h) || id(sensor_fault).state) { count = 0; id(rise_rate_in) = 0; return; }
+          float oldest = (count == 10) ? hist[idx] : NAN;
+          hist[idx] = h; idx = (idx + 1) % 10;
+          if (count < 10) count++;
+          id(rise_rate_in) = std::isnan(oldest) ? 0.0f : h - oldest;
+      - component.update: rise_rate
+
+  # Status LED: green = ok, blinking red = high water or fast rise, blinking yellow =
+  # sensor fault. Leaves the LED alone while it is turned off.
+  - interval: 5s
+    then:
+      - lambda: |-
+          if (!id(onboard_led).current_values.is_on()) return;   // turned off by hand
+          auto c = id(onboard_led).make_call();
+          c.set_brightness(0.5f);
+          if (id(sensor_fault).state) {
+            c.set_rgb(1.0f, 1.0f, 0.0f); c.set_effect("Blink");
+          } else if (id(high_water_alert).state || id(fast_rise_alert).state) {
+            c.set_rgb(1.0f, 0.0f, 0.0f); c.set_effect("Blink");
+          } else {
+            c.set_rgb(0.0f, 1.0f, 0.0f); c.set_effect("None");
+          }
+          c.perform();
 
   # Rotate OLED pages every 5 seconds
   - interval: 5s
@@ -343,6 +423,8 @@ sensor:
     unit_of_measurement: "m"
     pulse_time: 20us
     timeout: 2m          # Suppress readings beyond 2 meters (basin max)
+    on_raw_value:
+      - lambda: 'if (!std::isnan(x)) id(distance_last_ok_ms) = millis();'
     filters:
       - median:
           window_size: 5
@@ -405,11 +487,65 @@ sensor:
       sorting_group_id: common_measurements
       sorting_weight: 2
 
-  # --- ESP uptime (seconds, for formatted text sensor) ---
-
-# === Text Sensors ===
+  # --- Rise rate over the last 5 minutes (positive = filling) ---
+  - platform: template
+    name: "Rise Rate (in per 5 min)"
+    id: rise_rate
+    icon: mdi:trending-up
+    unit_of_measurement: "in"
+    accuracy_decimals: 1
+    update_interval: never     # published by the 30 s rise-rate interval
+    lambda: return id(rise_rate_in);
+    web_server:
+      sorting_group_id: common_measurements
+      sorting_weight: 4
 
 # === Binary Sensors ===
+binary_sensor:
+  # Water at or above the High Water Alert level. Held 10 s so a splash does
+  # not trip it; clears 5 % below the level so it does not flicker.
+  - platform: template
+    id: high_water_alert
+    name: "High Water Alert"
+    device_class: problem
+    icon: mdi:alert
+    lambda: |-
+      float f = id(water_fill_pct).state;
+      if (std::isnan(f) || id(sensor_fault).state) return false;
+      float t = id(high_water_threshold).state;
+      if (id(high_water_alert).state) return f >= t - 5.0f;
+      return f >= t;
+    filters:
+      - delayed_on: 10s
+    web_server:
+      sorting_group_id: alerts
+  # Water rising faster than Fast Rise Alert over 5 minutes: heavy inflow, or
+  # the sump pump is not keeping up. An early warning before High Water.
+  - platform: template
+    id: fast_rise_alert
+    name: "Fast Rise Alert"
+    device_class: problem
+    icon: mdi:alert
+    lambda: |-
+      return !id(sensor_fault).state && id(rise_rate_in) >= id(fast_rise_threshold).state;
+    web_server:
+      sorting_group_id: alerts
+  # The ultrasonic sensor has given no reading for 60 s (unplugged, broken wire,
+  # or water or condensation on the sensor face), so the readings are stale.
+  - platform: template
+    id: sensor_fault
+    name: "Sensor Fault"
+    device_class: problem
+    icon: mdi:alert-circle-outline
+    lambda: |-
+      uint32_t last = id(distance_last_ok_ms);
+      return millis() > 60000 && (last == 0 || millis() - last > 60000);
+    on_press:
+      - logger.log:
+          level: WARN
+          format: "Sensor fault: no distance reading for 60 s"
+    web_server:
+      sorting_group_id: alerts
 
 # === End of File ===
 

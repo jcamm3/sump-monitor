@@ -2,6 +2,17 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.4.0 — 2026-12-12
+
+### Added
+- **High Water Alert** with its level setting (High Water Alert %, default 80 %), held 10 s so a splash does not trip it.
+- **Fast Rise Alert** with **Rise Rate (in per 5 min)** and its setting (default 6 in per 5 min): an early warning of heavy inflow or a pump that is not keeping up.
+- **Sensor Fault** (problem): on when the ultrasonic sensor has given no reading for 60 s.
+- New **Alerts** group on the web page. The status LED shows green = ok, blinking red = High Water or Fast Rise, blinking yellow = Sensor Fault (it is left alone while turned off).
+
+### Fixed
+- Basin Radius, Basin Height, Empty Distance and Full Distance are now kept across a reboot (they went back to their defaults).
+
 ## v1.3.0 — 2026-12-11
 
 ### Changed
