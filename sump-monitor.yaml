@@ -1,7 +1,7 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.5.1
+#  Version:           1.6.0
 #  Author:            John Camm
 #  Last Updated:      2026-12-12
 #**************************************************************
@@ -67,7 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.5.1"
+    version: "1.6.0"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -237,7 +237,8 @@ light:
 number:
   - platform: template
     id: basin_radius_number
-    name: "Basin Radius (in)"
+    name: "Basin Radius"
+    unit_of_measurement: "in"
     min_value: 10
     max_value: 30
     step: 0.1
@@ -251,7 +252,8 @@ number:
 
   - platform: template
     id: basin_height_number
-    name: "Basin Height (in)"
+    name: "Basin Height"
+    unit_of_measurement: "in"
     min_value: 12
     max_value: 48
     step: 1
@@ -265,7 +267,8 @@ number:
 
   - platform: template
     id: empty_distance_number
-    name: "Empty Distance (in)"
+    name: "Empty Distance"
+    unit_of_measurement: "in"
     min_value: 12
     max_value: 60
     step: 0.5
@@ -279,7 +282,8 @@ number:
 
   - platform: template
     id: full_distance_number
-    name: "Full Distance (in)"
+    name: "Full Distance"
+    unit_of_measurement: "in"
     min_value: 1
     max_value: 20
     step: 0.5
@@ -294,7 +298,7 @@ number:
   # --- Alert thresholds ---
   - platform: template
     id: high_water_threshold
-    name: "High Water Alert (%)"
+    name: "High Water Level"
     icon: mdi:waves-arrow-up
     unit_of_measurement: "%"
     min_value: 10
@@ -307,9 +311,9 @@ number:
       sorting_group_id: common_settings
   - platform: template
     id: fast_rise_threshold
-    name: "Fast Rise Alert (in per 5 min)"
+    name: "Fast Rise Limit"
     icon: mdi:trending-up
-    unit_of_measurement: "in"
+    unit_of_measurement: "in/5 min"
     min_value: 1
     max_value: 24
     step: 0.5
@@ -422,7 +426,7 @@ sensor:
       inverted: true
     echo_pin:
       number: GPIO1
-    name: "Distance (raw)"
+    name: "Distance"
     id: distance_raw
     icon: mdi:arrow-expand-vertical
     update_interval: 1s
@@ -444,7 +448,7 @@ sensor:
   # water_height = empty_distance - measured_distance
   # Positive = water present; 0 = empty; clamped to [0, max_height]
   - platform: template
-    name: "Water Height (in)"
+    name: "Water Height"
     id: water_height_in
     icon: mdi:waves-arrow-up
     unit_of_measurement: "in"
@@ -462,7 +466,7 @@ sensor:
 
   # --- Fill percentage ---
   - platform: template
-    name: "Water Fill (%)"
+    name: "Water Fill"
     id: water_fill_pct
     icon: mdi:percent
     unit_of_measurement: "%"
@@ -479,7 +483,7 @@ sensor:
 
   # --- Volume in gallons (upright cylinder: π r² h / 231) ---
   - platform: template
-    name: "Water Volume (gal)"
+    name: "Water Volume"
     id: water_volume_gal
     icon: mdi:cup-water
     unit_of_measurement: "gal"
@@ -496,10 +500,10 @@ sensor:
 
   # --- Rise rate over the last 5 minutes (positive = filling) ---
   - platform: template
-    name: "Rise Rate (in per 5 min)"
+    name: "Rise Rate"
     id: rise_rate
     icon: mdi:trending-up
-    unit_of_measurement: "in"
+    unit_of_measurement: "in/5 min"
     accuracy_decimals: 1
     update_interval: never     # published by the 30 s rise-rate interval
     lambda: return id(rise_rate_in);

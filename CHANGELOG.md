@@ -2,6 +2,14 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.6.0 — 2026-12-12
+
+### Changed
+- Shorter entity names, so they fit on one line on the web page and in Home Assistant. Units move out of the names into the unit shown beside the value. Water Fill (%) → **Water Fill**; Water Height (in) → **Water Height**; Water Volume (gal) → **Water Volume**; Distance (raw) → **Distance**; Rise Rate (in per 5 min) → **Rise Rate** (unit in/5 min); High Water Alert (%) → **High Water Level**; Fast Rise Alert (in per 5 min) → **Fast Rise Limit** (unit in/5 min); Basin Radius (in) → **Basin Radius** (unit in); Basin Height (in) → **Basin Height** (unit in); Empty Distance (in) → **Empty Distance** (unit in); Full Distance (in) → **Full Distance** (unit in).
+
+### Upgrading
+- Each renamed entity appears in Home Assistant as a new entity. Give it the old entity's ID (delete the old one first) to keep its history and every automation and dashboard that uses it. A reading whose unit changed (Rise Rate, Fast Rise Limit) may raise a statistics notice in Home Assistant about the unit; accept the new unit there.
+
 ## v1.5.1 — 2026-12-12
 
 ### Changed
