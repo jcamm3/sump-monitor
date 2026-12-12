@@ -2,6 +2,11 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.5.0 — 2026-12-12
+
+### Added
+- **Power Switch** (esphome-common `power.yaml`), first row of Controls. Off: High Water, Fast Rise and Sensor Fault stay clear, the OLED goes dark and the LED shows solid red; readings keep updating. On: the OLED comes back. Needs esphome-common v2.6.0 (`power.yaml`).
+
 ## v1.4.0 — 2026-12-12
 
 ### Added

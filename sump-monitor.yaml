@@ -1,7 +1,7 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.4.0
+#  Version:           1.5.0
 #  Author:            John Camm
 #  Last Updated:      2026-12-12
 #**************************************************************
@@ -67,7 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.4.0"
+    version: "1.5.0"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -102,6 +102,7 @@ captive_portal:
 packages:
   web_ui: !include common/web_ui.yaml
   system: !include common/system.yaml
+  power: !include common/power.yaml
 
 web_server:
   sorting_groups:
@@ -344,14 +345,16 @@ interval:
       - component.update: rise_rate
 
   # Status LED: green = ok, blinking red = high water or fast rise, blinking yellow =
-  # sensor fault. Leaves the LED alone while it is turned off.
+  # sensor fault, solid red = Power Switch off. Leaves the LED alone while it is turned off.
   - interval: 5s
     then:
       - lambda: |-
           if (!id(onboard_led).current_values.is_on()) return;   // turned off by hand
           auto c = id(onboard_led).make_call();
           c.set_brightness(0.5f);
-          if (id(sensor_fault).state) {
+          if (!id(power_switch).state) {   // paused: solid red
+            c.set_rgb(1.0f, 0.0f, 0.0f); c.set_effect("None");
+          } else if (id(sensor_fault).state) {
             c.set_rgb(1.0f, 1.0f, 0.0f); c.set_effect("Blink");
           } else if (id(high_water_alert).state || id(fast_rise_alert).state) {
             c.set_rgb(1.0f, 0.0f, 0.0f); c.set_effect("Blink");
@@ -360,11 +363,15 @@ interval:
           }
           c.perform();
 
-  # Rotate OLED pages every 5 seconds
+  # Rotate OLED pages every 5 seconds (not while the Power Switch is off)
   - interval: 5s
     then:
-      - display.page.show_next: oled_display
-      - component.update: oled_display
+      - if:
+          condition:
+            switch.is_on: power_switch
+          then:
+            - display.page.show_next: oled_display
+            - component.update: oled_display
 
 # === Fonts ===
 font:
@@ -510,6 +517,7 @@ binary_sensor:
     device_class: problem
     icon: mdi:alert
     lambda: |-
+      if (!id(power_switch).state) return false;   // paused
       float f = id(water_fill_pct).state;
       if (std::isnan(f) || id(sensor_fault).state) return false;
       float t = id(high_water_threshold).state;
@@ -527,6 +535,7 @@ binary_sensor:
     device_class: problem
     icon: mdi:alert
     lambda: |-
+      if (!id(power_switch).state) return false;   // paused
       return !id(sensor_fault).state && id(rise_rate_in) >= id(fast_rise_threshold).state;
     web_server:
       sorting_group_id: alerts
@@ -538,6 +547,7 @@ binary_sensor:
     device_class: problem
     icon: mdi:alert-circle-outline
     lambda: |-
+      if (!id(power_switch).state) return false;   // paused
       uint32_t last = id(distance_last_ok_ms);
       return millis() > 60000 && (last == 0 || millis() - last > 60000);
     on_press:
@@ -549,3 +559,15 @@ binary_sensor:
 
 # === End of File ===
 
+# === Scripts ===
+script:
+  # Power Switch (common/power.yaml). Off: the alerts and Sensor Fault stay
+  # clear (they check id(power_switch)), the OLED goes dark and the status LED
+  # shows solid red. Readings keep updating. On: the OLED comes back.
+  - id: power_off
+    then:
+      - lambda: 'id(oled_display).turn_off();'
+  - id: power_on
+    then:
+      - lambda: 'id(oled_display).turn_on();'
+      - component.update: oled_display
