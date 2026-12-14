@@ -1,7 +1,7 @@
 #**************************************************************
 #  Project:           Sump Monitor
 #  Device/Board:      ESP32-C3 DevKitM-1
-#  Version:           1.6.0
+#  Version:           1.6.1
 #  Author:            John Camm
 #  Last Updated:      2026-12-12
 #**************************************************************
@@ -67,7 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.6.0"
+    version: "1.6.1"
   min_version: "2024.3.2"
   comment: "ui:pump Sump water level monitor"
 
@@ -77,8 +77,8 @@ esp32:
     type: arduino
 
 # === Logging Configuration ===
-logger:
-  level: INFO
+# Logging comes from common/system.yaml: compiled at DEBUG, shown from INFO,
+# with a Log Level select in Diagnostics to change it while the device runs.
 
 # === API, OTA, WiFi, and Web Server ===
 api:
