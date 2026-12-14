@@ -4,6 +4,8 @@ Monitors a sump basin on an ESP32-C3 with a JSN-SR04T waterproof ultrasonic sens
 
 **Version 1.6.0** · [Changelog](CHANGELOG.md) · Requires ESPHome 2026.9 or newer
 
+![Web page](docs/web-ui.png)
+
 ## Features
 
 - JSN-SR04T distance with a median filter and out-of-range guard
