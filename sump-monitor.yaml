@@ -67,8 +67,7 @@ esphome:
   friendly_name: "Sump Monitor"
   project:
     name: "jcamm3.sump-monitor"
-    version: "1.6.1"
-  min_version: "2024.3.2"
+    version: "1.6.2"
   comment: "ui:pump Sump water level monitor"
 
 esp32:
@@ -399,7 +398,6 @@ display:
     auto_clear_enabled: true
     invert: false
     update_interval: 1s
-    show_test_card: false
     pages:
       - id: page1
         lambda: |-

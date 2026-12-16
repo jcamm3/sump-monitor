@@ -2,6 +2,13 @@
 
 All notable changes to the Sump Monitor. The version matches `project: version` in the YAML.
 
+## v1.6.2 — 2026-12-15
+
+### Changed
+- Wi-Fi never reboots the device when the network drops (`wifi: reboot_timeout: 0s`, now set for every device in esphome-common v2.11.0).
+- The minimum ESPHome version comes from esphome-common v2.11.0 (2026.9.0); the device's old `min_version` is removed.
+- Removed `show_test_card: false` from the display (it is the default).
+
 ## v1.6.1 — 2026-12-14
 
 ### Changed
